@@ -1,0 +1,28 @@
+---
+- name: Check that the data volume ID is set
+  ansible.builtin.assert:
+    that:
+      - data_volume_id is match('^vol-[0-9a-f]{17}$')
+    fail_msg: "data_volume_id must be an EBS volume ID such as vol-0123456789abcdef0"
+    quiet: true
+
+- name: Create the filesystem if the volume has none
+  community.general.filesystem:
+    dev: "{{ data_volume_device }}"
+    fstype: "{{ data_volume_fstype }}"
+
+- name: Read the filesystem UUID
+  ansible.builtin.command:
+    cmd: "blkid -s UUID -o value {{ data_volume_device }}"
+  register: data_volume_blkid
+  changed_when: false
+  check_mode: false
+
+- name: Mount the volume and add it to /etc/fstab
+  ansible.posix.mount:
+    path: "{{ data_volume_mount_point }}"
+    src: "UUID={{ data_volume_blkid.stdout }}"
+    fstype: "{{ data_volume_fstype }}"
+    opts: defaults,nofail
+    passno: "2"
+    state: mounted
