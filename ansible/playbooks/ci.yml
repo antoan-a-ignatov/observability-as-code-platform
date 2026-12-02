@@ -1,0 +1,6 @@
+---
+- name: Configure the CI machine
+  hosts: ci
+  become: true
+  roles:
+    - data_volume

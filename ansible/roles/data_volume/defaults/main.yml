@@ -1,0 +1,4 @@
+---
+data_volume_id: ""
+data_volume_mount_point: /data
+data_volume_fstype: ext4

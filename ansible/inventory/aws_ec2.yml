@@ -1,0 +1,12 @@
+---
+plugin: amazon.aws.aws_ec2
+regions:
+  - eu-north-1
+filters:
+  tag:Project: observability-as-code-platform
+  instance-state-name: running
+hostnames:
+  - instance-id
+use_deprecated_tags: false
+groups:
+  ci: ec2_tags.Name == 'oacp-ci'
