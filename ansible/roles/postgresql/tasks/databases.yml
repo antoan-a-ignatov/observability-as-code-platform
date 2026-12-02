@@ -1,0 +1,45 @@
+---
+- name: Create the secrets directory on the data volume
+  ansible.builtin.file:
+    path: "{{ postgresql_secrets_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Generate a password for each database owner
+  ansible.builtin.shell:
+    cmd: "umask 077 && openssl rand -hex 32 > {{ postgresql_secrets_dir }}/{{ item.owner }}-db-password"
+    creates: "{{ postgresql_secrets_dir }}/{{ item.owner }}-db-password"
+  loop: "{{ postgresql_databases }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Read the database owner passwords
+  ansible.builtin.slurp:
+    src: "{{ postgresql_secrets_dir }}/{{ item.owner }}-db-password"
+  loop: "{{ postgresql_databases }}"
+  register: postgresql_passwords
+  no_log: true
+
+- name: Create the database owner roles
+  community.postgresql.postgresql_user:
+    name: "{{ item.item.owner }}"
+    password: "{{ item.content | b64decode | trim }}"
+    role_attr_flags: LOGIN,NOSUPERUSER,NOCREATEDB,NOCREATEROLE
+  loop: "{{ postgresql_passwords.results }}"
+  become: true
+  become_user: postgres
+  no_log: true
+
+- name: Create the databases
+  community.postgresql.postgresql_db:
+    name: "{{ item.name }}"
+    owner: "{{ item.owner }}"
+    encoding: UTF8
+    template: template0
+  loop: "{{ postgresql_databases }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+  become_user: postgres

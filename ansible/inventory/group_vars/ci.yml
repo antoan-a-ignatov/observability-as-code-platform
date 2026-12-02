@@ -1,2 +1,5 @@
 ---
 data_volume_id: vol-02392be63604e7f67
+postgresql_databases:
+  - name: bamboo
+    owner: bamboo
