@@ -1,0 +1,7 @@
+---
+postgresql_version: "18"
+postgresql_data_root: /data/postgresql
+postgresql_repo_key_url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+postgresql_repo_key_fingerprint: B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+postgresql_secrets_dir: /data/secrets
+postgresql_databases: []

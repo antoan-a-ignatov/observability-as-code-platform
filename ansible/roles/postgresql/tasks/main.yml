@@ -1,0 +1,6 @@
+---
+- name: Install PostgreSQL
+  ansible.builtin.import_tasks: install.yml
+
+- name: Create databases and their owners
+  ansible.builtin.import_tasks: databases.yml

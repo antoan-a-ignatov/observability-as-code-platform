@@ -1,0 +1,29 @@
+---
+- name: Install the JDK
+  ansible.builtin.apt:
+    name: "{{ java_package }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Read the installed JDK version
+  ansible.builtin.command:
+    cmd: "dpkg-query -W -f=${Version} {{ java_package }}"
+  register: java_installed_version
+  changed_when: false
+  check_mode: false
+
+- name: Compare the JDK version with the minimum
+  ansible.builtin.command:
+    cmd: "dpkg --compare-versions {{ java_installed_version.stdout }} ge {{ java_min_version }}"
+  register: java_version_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Check that the JDK is at least the minimum version
+  ansible.builtin.assert:
+    that:
+      - java_version_check.rc == 0
+    fail_msg: "{{ java_package }} {{ java_installed_version.stdout }} is older than {{ java_min_version }}"
+    quiet: true

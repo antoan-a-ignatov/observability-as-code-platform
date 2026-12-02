@@ -1,0 +1,75 @@
+---
+- name: Install packages needed for PostgreSQL and its Ansible modules
+  ansible.builtin.apt:
+    name:
+      - acl
+      - ca-certificates
+      - gpg
+      - postgresql-common
+      - python3-psycopg2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the PostgreSQL data root on the data volume
+  ansible.builtin.file:
+    path: "{{ postgresql_data_root }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0700"
+
+- name: Create the PGDG key directory
+  ansible.builtin.file:
+    path: /usr/share/postgresql-common/pgdg
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the PGDG signing key
+  ansible.builtin.get_url:
+    url: "{{ postgresql_repo_key_url }}"
+    dest: /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read the PGDG key fingerprint
+  ansible.builtin.command:
+    cmd: gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+  register: postgresql_repo_key
+  changed_when: false
+  check_mode: false
+
+- name: Check the PGDG key fingerprint
+  ansible.builtin.assert:
+    that:
+      - postgresql_repo_key_fingerprint in postgresql_repo_key.stdout
+    fail_msg: The downloaded PGDG key does not have the expected fingerprint
+    quiet: true
+
+- name: Add the PGDG repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/pgdg.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://apt.postgresql.org/pub/repos/apt
+      Suites: {{ ansible_facts['distribution_release'] }}-pgdg
+      Components: main
+      Signed-By: /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+
+- name: Put new clusters on the data volume
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql-common/createcluster.conf
+    regexp: '^#?\s*data_directory\s*='
+    line: "data_directory = '{{ postgresql_data_root }}/%v/%c'"
+
+- name: Install the PostgreSQL server
+  ansible.builtin.apt:
+    name: "postgresql-{{ postgresql_version }}"
+    state: present
+    update_cache: true
