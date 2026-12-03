@@ -3,6 +3,7 @@
 Description=Atlassian Bamboo
 After=network.target postgresql.service
 Wants=postgresql.service
+RequiresMountsFor={{ bamboo_server_home }}
 
 [Service]
 Type=forking

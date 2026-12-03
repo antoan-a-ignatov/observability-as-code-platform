@@ -80,3 +80,4 @@
     src: "{{ bamboo_server_install_dir }}"
     dest: "{{ bamboo_server_current_link }}"
     state: link
+  notify: Restart Bamboo
