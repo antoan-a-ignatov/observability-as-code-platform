@@ -1,0 +1,65 @@
+---
+- name: Set the Bamboo home in bamboo-init.properties
+  ansible.builtin.lineinfile:
+    path: "{{ bamboo_server_install_dir }}/atlassian-bamboo/WEB-INF/classes/bamboo-init.properties"
+    regexp: '^#?bamboo\.home='
+    line: "bamboo.home={{ bamboo_server_home }}"
+  notify: Restart Bamboo
+
+- name: Create the root-owned UPM configuration and truststore directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ bamboo_server_upm_config_dir }}"
+    - "{{ bamboo_server_upm_truststore_dir }}"
+
+- name: Download the Atlassian app signing CA bundle
+  ansible.builtin.get_url:
+    url: "{{ bamboo_server_upm_ca_bundle_url }}"
+    dest: "{{ bamboo_server_install_root }}/{{ bamboo_server_upm_ca_bundle_url | basename }}"
+    checksum: "{{ bamboo_server_upm_ca_bundle_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the Atlassian CA certificates into the UPM truststore
+  ansible.builtin.unarchive:
+    src: "{{ bamboo_server_install_root }}/{{ bamboo_server_upm_ca_bundle_url | basename }}"
+    dest: "{{ bamboo_server_upm_truststore_dir }}"
+    remote_src: true
+    include: "{{ bamboo_server_upm_ca_certs }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the Bamboo systemd unit
+  ansible.builtin.template:
+    src: bamboo.service.j2
+    dest: /etc/systemd/system/bamboo.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Bamboo
+
+- name: Apply pending Bamboo restarts before the start check
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Bamboo
+  ansible.builtin.systemd_service:
+    name: bamboo
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Wait until Bamboo answers on port 8085
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8085/
+    status_code: 200
+  register: bamboo_server_http
+  until: bamboo_server_http.status == 200
+  retries: 30
+  delay: 10

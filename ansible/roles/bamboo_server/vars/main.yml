@@ -1,0 +1,4 @@
+---
+bamboo_server_install_dir: "{{ bamboo_server_install_root }}/atlassian-bamboo-{{ bamboo_server_version }}"
+bamboo_server_current_link: "{{ bamboo_server_install_root }}/current"
+bamboo_server_upm_truststore_dir: "{{ bamboo_server_upm_config_dir }}/truststore"

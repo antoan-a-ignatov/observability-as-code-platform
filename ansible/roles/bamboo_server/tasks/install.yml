@@ -1,0 +1,82 @@
+---
+- name: Install Git for Bamboo's repository access
+  ansible.builtin.apt:
+    name: git
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the Bamboo group
+  ansible.builtin.group:
+    name: "{{ bamboo_server_user }}"
+    system: true
+
+- name: Create the Bamboo system user
+  ansible.builtin.user:
+    name: "{{ bamboo_server_user }}"
+    group: "{{ bamboo_server_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ bamboo_server_home }}"
+    create_home: false
+
+- name: Create the Bamboo home on the data volume
+  ansible.builtin.file:
+    path: "{{ bamboo_server_home }}"
+    state: directory
+    owner: "{{ bamboo_server_user }}"
+    group: "{{ bamboo_server_user }}"
+    mode: "0700"
+
+- name: Create the Bamboo install root
+  ansible.builtin.file:
+    path: "{{ bamboo_server_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the Bamboo tarball
+  ansible.builtin.get_url:
+    url: "{{ bamboo_server_download_url }}"
+    dest: "{{ bamboo_server_install_root }}/atlassian-bamboo-{{ bamboo_server_version }}.tar.gz"
+    checksum: "{{ bamboo_server_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Extract Bamboo
+  ansible.builtin.unarchive:
+    src: "{{ bamboo_server_install_root }}/atlassian-bamboo-{{ bamboo_server_version }}.tar.gz"
+    dest: "{{ bamboo_server_install_root }}"
+    remote_src: true
+    creates: "{{ bamboo_server_install_dir }}"
+    owner: root
+    group: root
+
+- name: Give the Bamboo user write access to Tomcat's working directories
+  ansible.builtin.file:
+    path: "{{ bamboo_server_install_dir }}/{{ item }}"
+    state: directory
+    owner: "{{ bamboo_server_user }}"
+    group: "{{ bamboo_server_user }}"
+    mode: "0750"
+  loop:
+    - logs
+    - temp
+    - work
+
+- name: Create Tomcat's deployment descriptor directory as root
+  ansible.builtin.file:
+    path: "{{ bamboo_server_install_dir }}/conf/Catalina/localhost"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart Bamboo
+
+- name: Point the current link at this version
+  ansible.builtin.file:
+    src: "{{ bamboo_server_install_dir }}"
+    dest: "{{ bamboo_server_current_link }}"
+    state: link
