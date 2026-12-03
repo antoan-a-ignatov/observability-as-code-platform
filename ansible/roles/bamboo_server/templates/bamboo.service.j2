@@ -1,0 +1,22 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Atlassian Bamboo
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=forking
+User={{ bamboo_server_user }}
+Group={{ bamboo_server_user }}
+RuntimeDirectory=bamboo
+Environment=JAVA_HOME={{ bamboo_server_java_home }}
+Environment=JVM_MAXIMUM_MEMORY={{ bamboo_server_jvm_max_memory }}
+Environment="JVM_SUPPORT_RECOMMENDED_ARGS=-Datlassian.upm.configuration.directory={{ bamboo_server_upm_config_dir }} -Datlassian.upm.truststore.directory={{ bamboo_server_upm_truststore_dir }}"
+Environment=CATALINA_PID=/run/bamboo/bamboo.pid
+PIDFile=/run/bamboo/bamboo.pid
+ExecStart={{ bamboo_server_current_link }}/bin/start-bamboo.sh
+ExecStop={{ bamboo_server_current_link }}/bin/stop-bamboo.sh
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

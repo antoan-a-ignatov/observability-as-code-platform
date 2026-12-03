@@ -1,0 +1,15 @@
+---
+bamboo_server_version: "13.0.1"
+bamboo_server_checksum: "sha256:d6ec2b6cd45e44e961b2e0a7796cf71f6fedca4c290503e8576d061e6406ecde"
+bamboo_server_download_url: "https://product-downloads.atlassian.com/software/bamboo/downloads/atlassian-bamboo-{{ bamboo_server_version }}.tar.gz"
+bamboo_server_install_root: /opt/atlassian/bamboo
+bamboo_server_home: /data/bamboo-home
+bamboo_server_user: bamboo
+bamboo_server_jvm_max_memory: 2048m
+bamboo_server_java_home: /usr/lib/jvm/java-25-openjdk-amd64
+bamboo_server_upm_config_dir: /etc/bamboo/upmconfig
+bamboo_server_upm_ca_bundle_url: "https://confluence.atlassian.com/upm/files/1489470540/1712980352/1/1767975334909/atlassian_ca_bundle-v2.tar.gz"
+bamboo_server_upm_ca_bundle_checksum: "sha256:1a1afb665f567d3dd25e46c37e829a8391359608b721c2659eb56fbf1f221569"
+bamboo_server_upm_ca_certs:
+  - atlassian_mpac_root_ca_v1.crt
+  - atlassian_mpac_intermediate_ca_v2.crt

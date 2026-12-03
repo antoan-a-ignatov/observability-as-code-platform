@@ -1,0 +1,6 @@
+---
+- name: Install Bamboo
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure and start Bamboo
+  ansible.builtin.import_tasks: configure.yml
