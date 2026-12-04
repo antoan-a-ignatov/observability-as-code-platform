@@ -1,0 +1,6 @@
+---
+- name: Install the Bamboo agent
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure and start the Bamboo agent
+  ansible.builtin.import_tasks: configure.yml

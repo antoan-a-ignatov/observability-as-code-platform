@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Atlassian Bamboo remote agent
+After=network.target bamboo.service
+Wants=bamboo.service
+RequiresMountsFor={{ bamboo_agent_home }}
+
+[Service]
+Type=forking
+User={{ bamboo_agent_user }}
+Group={{ bamboo_agent_user }}
+ExecStart={{ bamboo_agent_script_path }} start sysd
+ExecStop={{ bamboo_agent_script_path }} stop sysd
+KillMode=control-group
+Environment=SYSTEMD_KILLMODE_WARNING=true
+
+[Install]
+WantedBy=multi-user.target

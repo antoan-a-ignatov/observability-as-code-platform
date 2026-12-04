@@ -1,0 +1,48 @@
+---
+- name: Create the Bamboo agent group
+  ansible.builtin.group:
+    name: "{{ bamboo_agent_user }}"
+    system: true
+
+- name: Create the Bamboo agent system user
+  ansible.builtin.user:
+    name: "{{ bamboo_agent_user }}"
+    group: "{{ bamboo_agent_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ bamboo_agent_home }}"
+    create_home: false
+
+- name: Create the Bamboo agent home on the data volume
+  ansible.builtin.file:
+    path: "{{ bamboo_agent_home }}"
+    state: directory
+    owner: "{{ bamboo_agent_user }}"
+    group: "{{ bamboo_agent_user }}"
+    mode: "0700"
+
+- name: Create the Bamboo agent install root
+  ansible.builtin.file:
+    path: "{{ bamboo_agent_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the Bamboo agent installer
+  ansible.builtin.get_url:
+    url: "{{ bamboo_agent_installer_url }}"
+    dest: "{{ bamboo_agent_installer_path }}"
+    checksum: "{{ bamboo_agent_installer_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the Bamboo agent files into its home
+  ansible.builtin.command:
+    cmd: "java -Dbamboo.home={{ bamboo_agent_home }} -jar {{ bamboo_agent_installer_path }} {{ bamboo_agent_server_url }} install"
+    chdir: "{{ bamboo_agent_home }}"
+    creates: "{{ bamboo_agent_script_path }}"
+  become: true
+  become_user: "{{ bamboo_agent_user }}"
+  timeout: 300

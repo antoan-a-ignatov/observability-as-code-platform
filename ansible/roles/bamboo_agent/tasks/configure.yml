@@ -1,0 +1,47 @@
+---
+- name: Set the Java path and heap size in the Bamboo agent wrapper.conf
+  ansible.builtin.lineinfile:
+    path: "{{ bamboo_agent_wrapper_conf_path }}"
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+  loop:
+    - regexp: '^#?wrapper\.java\.command='
+      line: "wrapper.java.command={{ bamboo_agent_java_home }}/bin/java"
+    - regexp: '^#?wrapper\.java\.maxmemory='
+      line: "wrapper.java.maxmemory={{ bamboo_agent_jvm_max_memory_mb }}"
+  loop_control:
+    label: "{{ item.line }}"
+  notify: Restart Bamboo agent
+
+- name: Set the run-as user in the Bamboo agent start script
+  ansible.builtin.lineinfile:
+    path: "{{ bamboo_agent_script_path }}"
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+  loop:
+    - regexp: '^#?RUN_AS_USER='
+      line: "RUN_AS_USER={{ bamboo_agent_user }}"
+    - regexp: '^#?SU_OPTS='
+      line: 'SU_OPTS="-s /bin/bash"'
+  loop_control:
+    label: "{{ item.line }}"
+  notify: Restart Bamboo agent
+
+- name: Install the Bamboo agent systemd unit
+  ansible.builtin.template:
+    src: bamboo-agent.service.j2
+    dest: /etc/systemd/system/bamboo-agent.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Bamboo agent
+
+- name: Apply pending Bamboo agent restarts before enabling the service
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start the Bamboo agent
+  ansible.builtin.systemd_service:
+    name: bamboo-agent
+    enabled: true
+    state: started
+    daemon_reload: true
