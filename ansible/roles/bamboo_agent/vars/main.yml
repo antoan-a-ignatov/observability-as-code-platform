@@ -1,0 +1,6 @@
+---
+bamboo_agent_installer_jar: "atlassian-bamboo-agent-installer-{{ bamboo_agent_version }}.jar"
+bamboo_agent_installer_url: "{{ bamboo_agent_maven_repo }}/{{ bamboo_agent_version }}/{{ bamboo_agent_installer_jar }}"
+bamboo_agent_installer_path: "{{ bamboo_agent_install_root }}/{{ bamboo_agent_installer_jar }}"
+bamboo_agent_script_path: "{{ bamboo_agent_home }}/bin/bamboo-agent.sh"
+bamboo_agent_wrapper_conf_path: "{{ bamboo_agent_home }}/conf/wrapper.conf"

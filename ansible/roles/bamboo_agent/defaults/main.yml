@@ -1,0 +1,10 @@
+---
+bamboo_agent_version: "13.0.1"
+bamboo_agent_installer_checksum: "sha256:6f3b136a67347efc1be1ee18089c0a32ca1c5381a3d33357aa8a1aace9fe7074"
+bamboo_agent_maven_repo: https://maven.artifacts.atlassian.com/com/atlassian/bamboo/atlassian-bamboo-agent-installer
+bamboo_agent_install_root: /opt/atlassian/bamboo-agent
+bamboo_agent_home: /data/bamboo-agent-home
+bamboo_agent_user: bamboo-agent
+bamboo_agent_server_url: http://127.0.0.1:8085/agentServer/
+bamboo_agent_jvm_max_memory_mb: 1024
+bamboo_agent_java_home: /usr/lib/jvm/java-25-openjdk-amd64

@@ -7,3 +7,4 @@
     - java
     - postgresql
     - bamboo_server
+    - bamboo_agent
