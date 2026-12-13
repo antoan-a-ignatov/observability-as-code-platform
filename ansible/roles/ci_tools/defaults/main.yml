@@ -1,0 +1,15 @@
+---
+ci_tools_install_root: /opt/ci-tools
+ci_tools_bin_dir: /usr/local/bin
+ci_tools_terraform_version: "1.17.2"
+ci_tools_terraform_checksum: "sha256:e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
+ci_tools_tflint_version: "0.66.0"
+ci_tools_tflint_checksum: "sha256:22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e"
+ci_tools_trivy_version: "0.76.2"
+ci_tools_trivy_checksum: "sha256:bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+ci_tools_gitleaks_version: "8.30.1"
+ci_tools_gitleaks_checksum: "sha256:551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+ci_tools_python_packages:
+  - pre-commit==4.7.0
+  - ansible-core==2.21.6
+  - ansible-lint==26.11.0

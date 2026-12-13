@@ -1,0 +1,28 @@
+---
+ci_tools_venv_dir: "{{ ci_tools_install_root }}/venv"
+ci_tools_venv_commands:
+  - pre-commit
+  - ansible
+  - ansible-config
+  - ansible-doc
+  - ansible-galaxy
+  - ansible-inventory
+  - ansible-lint
+  - ansible-playbook
+ci_tools_binaries:
+  - name: terraform
+    dir: "{{ ci_tools_install_root }}/terraform-{{ ci_tools_terraform_version }}"
+    url: "https://releases.hashicorp.com/terraform/{{ ci_tools_terraform_version }}/terraform_{{ ci_tools_terraform_version }}_linux_amd64.zip"
+    checksum: "{{ ci_tools_terraform_checksum }}"
+  - name: tflint
+    dir: "{{ ci_tools_install_root }}/tflint-{{ ci_tools_tflint_version }}"
+    url: "https://github.com/terraform-linters/tflint/releases/download/v{{ ci_tools_tflint_version }}/tflint_linux_amd64.zip"
+    checksum: "{{ ci_tools_tflint_checksum }}"
+  - name: trivy
+    dir: "{{ ci_tools_install_root }}/trivy-{{ ci_tools_trivy_version }}"
+    url: "https://github.com/aquasecurity/trivy/releases/download/v{{ ci_tools_trivy_version }}/trivy_{{ ci_tools_trivy_version }}_Linux-64bit.tar.gz"
+    checksum: "{{ ci_tools_trivy_checksum }}"
+  - name: gitleaks
+    dir: "{{ ci_tools_install_root }}/gitleaks-{{ ci_tools_gitleaks_version }}"
+    url: "https://github.com/gitleaks/gitleaks/releases/download/v{{ ci_tools_gitleaks_version }}/gitleaks_{{ ci_tools_gitleaks_version }}_linux_x64.tar.gz"
+    checksum: "{{ ci_tools_gitleaks_checksum }}"

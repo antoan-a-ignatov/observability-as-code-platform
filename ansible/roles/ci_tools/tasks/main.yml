@@ -1,0 +1,74 @@
+---
+- name: Install the CI tool prerequisites
+  ansible.builtin.apt:
+    name:
+      - python3-venv
+      - unzip
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the CI tools install root
+  ansible.builtin.file:
+    path: "{{ ci_tools_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create a versioned directory for each CI tool
+  ansible.builtin.file:
+    path: "{{ item.dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ ci_tools_binaries }}"
+  loop_control:
+    label: "{{ item.dir | basename }}"
+
+- name: Download the CI tool archives
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ item.dir }}/{{ item.url | basename }}"
+    checksum: "{{ item.checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ ci_tools_binaries }}"
+  loop_control:
+    label: "{{ item.url | basename }}"
+
+- name: Extract the CI tools
+  ansible.builtin.unarchive:
+    src: "{{ item.dir }}/{{ item.url | basename }}"
+    dest: "{{ item.dir }}"
+    remote_src: true
+    creates: "{{ item.dir }}/{{ item.name }}"
+    owner: root
+    group: root
+  loop: "{{ ci_tools_binaries }}"
+  loop_control:
+    label: "{{ item.dir | basename }}"
+
+- name: Link the CI tools into the command path
+  ansible.builtin.file:
+    src: "{{ item.dir }}/{{ item.name }}"
+    dest: "{{ ci_tools_bin_dir }}/{{ item.name }}"
+    state: link
+  loop: "{{ ci_tools_binaries }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install the Python-based CI tools into their virtual environment
+  ansible.builtin.pip:
+    name: "{{ ci_tools_python_packages }}"
+    virtualenv: "{{ ci_tools_venv_dir }}"
+    virtualenv_command: /usr/bin/python3 -m venv
+
+- name: Link the Python-based CI tools into the command path
+  ansible.builtin.file:
+    src: "{{ ci_tools_venv_dir }}/bin/{{ item }}"
+    dest: "{{ ci_tools_bin_dir }}/{{ item }}"
+    state: link
+  loop: "{{ ci_tools_venv_commands }}"
