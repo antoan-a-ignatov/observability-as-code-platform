@@ -8,3 +8,4 @@
     - postgresql
     - bamboo_server
     - bamboo_agent
+    - ci_tools
