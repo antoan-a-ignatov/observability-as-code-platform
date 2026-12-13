@@ -30,3 +30,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# CI reports
+reports/

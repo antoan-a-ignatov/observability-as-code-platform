@@ -1,0 +1,17 @@
+---
+misconfigurations:
+  - id: AWS-0132
+    paths:
+      - bootstrap/main.tf
+      - foundation/ansible.tf
+    statement: >-
+      SSE-S3 (AES256) is kept on purpose. A customer managed KMS key costs about $1 a month
+      plus request charges and adds control over the key (rotation, key policy, audit),
+      not stronger encryption.
+  - id: AWS-0104
+    paths:
+      - foundation/ci.tf
+    statement: >-
+      The CI machine needs outbound HTTP and HTTPS to Ubuntu's mirrors, GitHub, Atlassian,
+      the Terraform registry and AWS endpoints, which run on CDNs with changing IP addresses.
+      VPC endpoints would cost about $8 a month each and would not cover GitHub or apt.
