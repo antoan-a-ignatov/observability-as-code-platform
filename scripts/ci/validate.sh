@@ -42,6 +42,11 @@ trivy_args=(
   --skip-files "**/*.tfplan"
 )
 
+# ansible-lint needs the collections the playbooks use, pinned in
+# ansible/requirements.yml. Collections already installed are kept.
+run_check "Ansible collections" \
+  ansible-galaxy collection install -r ansible/requirements.yml
+
 run_check "pre-commit hooks" \
   pre-commit run --all-files --show-diff-on-failure
 
