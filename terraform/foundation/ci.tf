@@ -1,4 +1,4 @@
-# Inbound only from GitHub's webhook ranges to Bamboo.
+# Inbound only from GitHub's webhook ranges to the CI server (Bamboo on 8085, Jenkins on 8080).
 resource "aws_security_group" "ci" {
   name        = "oacp-ci"
   description = "CI machine"
@@ -40,6 +40,17 @@ resource "aws_vpc_security_group_ingress_rule" "ci_github_hooks" {
   ip_protocol       = "tcp"
   from_port         = 8085
   to_port           = 8085
+  cidr_ipv4         = each.value
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ci_github_hooks_jenkins" {
+  for_each = toset(data.github_ip_ranges.current.hooks_ipv4)
+
+  security_group_id = aws_security_group.ci.id
+  description       = "GitHub webhooks to Jenkins"
+  ip_protocol       = "tcp"
+  from_port         = 8080
+  to_port           = 8080
   cidr_ipv4         = each.value
 }
 
