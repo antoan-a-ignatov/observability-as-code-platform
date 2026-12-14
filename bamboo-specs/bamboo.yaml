@@ -1,0 +1,38 @@
+---
+version: 2
+plan:
+  project-key: OACP
+  key: VAL
+  name: PR validation
+  description: Runs scripts/ci/validate.sh on main and on every pull request
+stages:
+  - Validate:
+      jobs:
+        - Run checks
+Run checks:
+  key: CHECKS
+  tasks:
+    - checkout
+    - script:
+        scripts:
+          - ./scripts/ci/validate.sh
+  final-tasks:
+    - test-parser:
+        type: junit
+        test-results:
+          - reports/*.xml
+  artifacts:
+    - name: Reports
+      location: reports
+      pattern: "*.xml"
+      required: false
+      shared: false
+  other:
+    clean-working-dir: true
+triggers:
+  - github-trigger
+branches:
+  create: for-pull-request
+  delete:
+    after-deleted-days: 1
+    after-inactive-days: 30
