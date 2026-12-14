@@ -44,8 +44,6 @@ Added in Milestone 7.
 
 ## Repository Structure
 
-## Repository Structure
-
 ```
 .
 ├── .github/
