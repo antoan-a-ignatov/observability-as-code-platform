@@ -124,3 +124,13 @@ resource "aws_eip_association" "ci" {
   instance_id   = aws_instance.ci.id
   allocation_id = aws_eip.ci.id
 }
+
+# Temporary SSH access for debugging.
+resource "aws_vpc_security_group_ingress_rule" "ci_ssh" {
+  security_group_id = aws_security_group.ci.id
+  description       = "SSH"
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  cidr_ipv4         = "0.0.0.0/0"
+}
